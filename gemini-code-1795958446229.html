@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEDDY — 1 Link 1 Key</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060d1b;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(14, 116, 144, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 82% 88%, rgba(88, 28, 135, 0.22) 0%, transparent 52%),
+        linear-gradient(180deg, #071124 0%, #050b18 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .main-card-glow {
+      box-shadow:
+        0 0 0 1px rgba(34, 211, 238, 0.14),
+        0 20px 55px -15px rgba(0, 0, 0, 0.78),
+        0 0 38px rgba(6, 182, 212, 0.08);
+    }
+
+    .cta-gradient-btn {
+      background: linear-gradient(90deg, #22d3ee 0%, #3b82f6 48%, #9333ea 100%);
+      box-shadow: 0 8px 28px -4px rgba(56, 189, 248, 0.35), 0 4px 16px -2px rgba(147, 51, 234, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .cta-gradient-btn:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px -4px rgba(56, 189, 248, 0.45), 0 6px 20px -2px rgba(147, 51, 234, 0.45);
+    }
+
+    .cta-gradient-btn:active:not(:disabled) {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    .cta-gradient-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .step-active {
+      border-color: rgba(34, 211, 238, 0.75);
+      background: linear-gradient(180deg, rgba(14, 34, 62, 0.85) 0%, rgba(10, 22, 42, 0.92) 100%);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+    }
+
+    .step-completed {
+      border-color: rgba(16, 185, 129, 0.7);
+      background: linear-gradient(180deg, rgba(6, 48, 42, 0.75) 0%, rgba(8, 25, 34, 0.92) 100%);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.15);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center px-4 py-8 sm:py-12 selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <main class="w-full max-w-2xl mx-auto flex flex-col items-center">
+
+    <header class="text-center mb-6 sm:mb-7">
+      <div class="inline-flex items-center justify-center gap-2.5 sm:gap-3.5">
+        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-cyan-400 shrink-0 drop-shadow-[0_0_8px_rgba(34,211,238,0.6)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13 2L4.09 12.97A1 1 0 0 0 4.86 14.5H11v7.5l8.91-10.97A1 1 0 0 0 19.14 9.5H13V2z" />
+        </svg>
+
+        <h1 class="text-xl sm:text-3xl font-extrabold tracking-wider text-cyan-300 drop-shadow-[0_0_16px_rgba(34,211,238,0.3)] uppercase">
+          TEDDY
+        </h1>
+
+        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-indigo-400 shrink-0 drop-shadow-[0_0_8px_rgba(129,140,248,0.6)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13 2L4.09 12.97A1 1 0 0 0 4.86 14.5H11v7.5l8.91-10.97A1 1 0 0 0 19.14 9.5H13V2z" />
+        </svg>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-400 font-medium mt-1.5 tracking-wide">
+        1 link 1 key
+      </p>
+
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+        <span class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-950/75 text-emerald-300 border border-emerald-500/45 shadow-sm">
+          Kho Key còn: <strong id="keyStockCount" class="ml-1 font-bold text-emerald-200">...</strong>&nbsp;Key
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-950/75 text-emerald-300 border border-emerald-500/45 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          LINK4M LIVE ACTIVE
+        </span>
+
+        <span id="deviceQuotaBadge" class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-indigo-950/75 text-indigo-300 border border-indigo-500/45 shadow-sm">
+          Thiết bị (24h): <strong id="deviceClaimedCount" class="ml-1 font-bold text-indigo-200">0/2</strong>&nbsp;Key
+        </span>
+
+        <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-cyan-950/75 text-cyan-300 border border-cyan-500/45 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          FIREBASE DB SYNC
+        </span>
+      </div>
+    </header>
+
+    <section class="w-full rounded-2xl bg-[#0b1526]/90 backdrop-blur-md border border-cyan-500/20 main-card-glow p-5 sm:p-7">
+
+      <div class="rounded-xl bg-[#0d2238]/80 border border-cyan-500/25 px-4 py-3.5 mb-5">
+        <p class="text-xs sm:text-sm text-cyan-100/95 leading-relaxed">
+          Vuot du 1 buoc Link4M hop le de nhan 1 Key Free tu kho. Moi 1 lan vuot chi nhan dung 1 Key duy nhat (toi da 2 Key / 24h / thiet bi)!
+        </p>
+      </div>
+
+      <!-- Cảnh báo khi thiết bị đạt giới hạn 2 Key / 24h -->
+      <div id="deviceLimitNotice" class="hidden mb-5 rounded-xl bg-rose-950/45 border border-rose-500/45 p-4 animate-fade-in">
+        <div class="flex items-start gap-3">
+          <span class="text-rose-400 text-lg leading-none mt-0.5">⏳</span>
+          <div class="flex-1 text-xs sm:text-sm">
+            <p class="font-bold text-rose-300">Thiết bị đã đạt giới hạn tối đa 2 Key / 24h!</p>
+            <p id="deviceLimitCountdownText" class="text-rose-100/85 mt-1 leading-relaxed">
+              Vui lòng quay lại sau khi hết thời gian chờ 24 giờ kể từ lượt nhận đầu tiên.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <button
+          type="button"
+          id="step1Card"
+          onclick="handleStep1Click()"
+          class="step-active text-left rounded-xl border p-4 transition-all duration-200 cursor-pointer focus:outline-none"
+        >
+          <div id="step1SubLabel" class="text-[11px] font-bold tracking-wider uppercase text-cyan-400 mb-1">
+            BƯỚC 1 / 1
+          </div>
+          <div id="step1Title" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>Vượt Lần 1</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          id="step2Card"
+          onclick="handleStep2Click()"
+          class="text-left rounded-xl border border-slate-800 bg-[#081120]/65 p-4 transition-all duration-200 opacity-75 cursor-pointer focus:outline-none"
+        >
+          <div id="step2SubLabel" class="text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1">
+            HOÀN TẤT
+          </div>
+          <div id="step2Title" class="text-base sm:text-lg font-bold text-slate-200 flex items-center gap-1.5">
+            <span aria-hidden="true">🎁</span>
+            <span>Nhận 1 Key</span>
+          </div>
+        </button>
+      </div>
+
+      <div id="verificationSection" class="mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <label for="mathAnswerInput" class="text-xs sm:text-sm font-medium text-slate-200">
+            Xác minh người thật:
+            <span id="mathQuestionText" class="text-cyan-400 font-extrabold ml-1">16 + 10 = ?</span>
+          </label>
+          <button
+            type="button"
+            onclick="generateMathChallenge()"
+            title="Đổi phép tính khác"
+            class="text-xs text-slate-400 hover:text-cyan-300 transition-colors px-2 py-0.5 rounded-md hover:bg-slate-800/70"
+          >
+            Đổi câu hỏi
+          </button>
+        </div>
+
+        <input
+          type="number"
+          inputmode="numeric"
+          id="mathAnswerInput"
+          placeholder="Nhập kết quả phép tính..."
+          onkeydown="if(event.key === 'Enter') handlePrimaryCta()"
+          class="w-full rounded-xl bg-[#070e1c] border border-slate-800 focus:border-cyan-400/80 focus:ring-2 focus:ring-cyan-400/20 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-all"
+        />
+        <p id="mathErrorText" class="hidden mt-1.5 text-xs text-rose-400 font-medium"></p>
+      </div>
+
+      <div id="progressSection" class="hidden mb-5 rounded-xl bg-[#071021] border border-cyan-500/30 p-4 animate-fade-in">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span id="progressStatusLabel" class="font-semibold text-cyan-300 flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            Đang kết nối phiên vượt Link4M...
+          </span>
+          <span id="progressPercentText" class="font-bold text-slate-300">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-3">
+          <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span>Vui lòng không đóng trình duyệt trong lúc xác thực.</span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="dispenseOneKeyFromStock()"
+              class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold transition-colors cursor-pointer"
+            >
+              Bỏ qua chờ 5s
+            </button>
+            <button
+              type="button"
+              onclick="cancelLink4MStep()"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+            >
+              Hủy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="claimedKeySection" class="hidden mb-5 rounded-xl bg-emerald-950/35 border border-emerald-500/45 p-4 sm:p-5 animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+              ✅ Vượt Link4M thành công — Key / Quà của bạn
+            </span>
+            <p id="claimedQuotaSubtext" class="text-xs text-slate-400 mt-0.5">Mỗi lượt vượt chỉ cấp 1 Key / Quà duy nhất từ kho.</p>
+          </div>
+          <button
+            type="button"
+            id="nextKeyBtn"
+            onclick="resetForNextKey()"
+            class="self-start sm:self-auto text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
+          >
+            Vượt thêm lượt mới
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <code
+            id="generatedKeyCode"
+            class="flex-1 rounded-xl bg-[#050b16] border border-emerald-500/30 px-4 py-3 text-sm sm:text-base font-mono font-bold text-emerald-300 tracking-wider select-all break-all"
+          ></code>
+          <button
+            type="button"
+            id="copyKeyBtn"
+            onclick="copyClaimedKey()"
+            class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer shrink-0"
+          >
+            Sao chép Key / Quà
+          </button>
+        </div>
+      </div>
+
+      <div id="missingLinkNotice" class="hidden mb-5 rounded-xl bg-amber-950/40 border border-amber-500/40 p-4 animate-fade-in">
+        <div class="flex items-start gap-3">
+          <span class="text-amber-400 text-lg leading-none mt-0.5">⚠️</span>
+          <div class="flex-1 text-xs sm:text-sm">
+            <p class="font-bold text-amber-300">Chưa cấu hình Link rút gọn Link4M thật!</p>
+            <p class="text-amber-100/85 mt-1 leading-relaxed">
+              Quản trị viên chưa gắn đường link Link4M trong mục Admin. Bạn có thể mở <strong>Quản trị hệ thống</strong> để dán link thật hoặc chạy thử nghiệm mô phỏng 5 giây ngay bên dưới:
+            </p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="runSimulated5sFlow()"
+                class="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
+              >
+                ▶ Chạy thử nghiệm mô phỏng 5s
+              </button>
+              <button
+                type="button"
+                onclick="openAdminModal()"
+                class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors cursor-pointer"
+              >
+                Mở cài đặt Admin
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="primaryCtaBtn"
+        onclick="handlePrimaryCta()"
+        class="cta-gradient-btn w-full rounded-xl py-3.5 px-5 text-white font-extrabold text-xs sm:text-sm tracking-wide uppercase flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span class="text-amber-300 text-base leading-none" aria-hidden="true">⚡</span>
+        <span id="primaryCtaText">BẮT ĐẦU VƯỢT LINK4M (1 BƯỚC NHẬN KEY)</span>
+      </button>
+
+      <p class="mt-4 text-[11px] sm:text-xs text-slate-400 text-center leading-relaxed">
+        Lưu ý: Giữ nguyên 1 trình duyệt &amp; 1 mạng trong suốt 1 bước. Mỗi 1 lần vượt chỉ nhận đúng 1 Key duy nhất (tối đa 2 Key / 24h / thiết bị).
+      </p>
+    </section>
+
+    <footer class="mt-5 text-center">
+      <button
+        type="button"
+        onclick="openAdminModal()"
+        class="text-xs text-slate-400 hover:text-cyan-300 transition-colors py-2 px-3 rounded-lg hover:bg-slate-900/60 cursor-pointer"
+      >
+        Quản trị hệ thống (Admin)
+      </button>
+    </footer>
+  </main>
+
+  <!-- Modal Đăng nhập Admin -->
+  <div
+    id="adminLoginModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adminLoginTitle"
+  >
+    <div class="w-full max-w-sm rounded-2xl bg-[#0c172a] border border-slate-700/80 shadow-2xl p-5 sm:p-6 animate-fade-in">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h2 id="adminLoginTitle" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <span>🔐</span>
+          <span>Đăng nhập Quản trị (Admin)</span>
+        </h2>
+        <button
+          type="button"
+          onclick="closeAdminLoginModal()"
+          aria-label="Đóng"
+          class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+        Nhập mật khẩu quản trị để cấu hình Link4M, nạp danh sách Key/Quà lên Firebase và kiểm tra luồng hoạt động.
+      </p>
+
+      <div class="mb-4">
+        <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+          Mật khẩu Admin
+        </label>
+        <input
+          type="password"
+          id="adminPasswordInput"
+          placeholder="Nhập mật khẩu..."
+          onkeydown="if(event.key === 'Enter') verifyAdminLogin()"
+          class="w-full rounded-xl bg-[#070f1e] border border-slate-700 focus:border-cyan-400 px-3.5 py-2.5 text-sm text-white outline-none"
+        />
+        <p id="adminLoginError" class="hidden mt-1.5 text-xs text-rose-400 font-medium"></p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button
+          type="button"
+          onclick="verifyAdminLogin()"
+          class="w-full rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm py-2.5 transition-colors cursor-pointer"
+        >
+          Mở Bảng Quản Trị
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Quản trị hệ thống (Admin) 3 Tab -->
+  <div
+    id="adminModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adminModalTitle"
+  >
+    <div class="w-full max-w-2xl rounded-2xl bg-[#0c172a] border border-slate-700/80 shadow-2xl p-4 sm:p-6 my-auto animate-fade-in">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-4">
+        <div>
+          <h2 id="adminModalTitle" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>🛡️</span>
+            <span>Quản trị hệ thống TEDDY (Admin)</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Đồng bộ trực tiếp với Firebase Realtime Database</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeAdminModal()"
+          aria-label="Đóng"
+          class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <div class="rounded-xl bg-[#071021] border border-slate-800 p-2.5 sm:p-3 text-center">
+          <div class="text-[11px] text-slate-400">Kho Key/Quà còn</div>
+          <div id="adminStatStock" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="rounded-xl bg-[#071021] border border-slate-800 p-2.5 sm:p-3 text-center">
+          <div class="text-[11px] text-slate-400">Tổng đã phát (DB)</div>
+          <div id="adminStatClaimed" class="text-base sm:text-lg font-extrabold text-cyan-400 mt-0.5">0</div>
+        </div>
+        <div class="rounded-xl bg-[#071021] border border-slate-800 p-2.5 sm:p-3 text-center">
+          <div class="text-[11px] text-slate-400">Trạng thái Link4M</div>
+          <div id="adminStatLinkStatus" class="text-xs sm:text-sm font-extrabold text-amber-400 mt-1">Chưa gắn link</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-[#070f1e] p-1 border border-slate-800 mb-4">
+        <button
+          type="button"
+          id="tabBtnLink"
+          onclick="switchAdminTab('link')"
+          class="rounded-lg py-2 px-2 text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition-all cursor-pointer"
+        >
+          1. Cấu hình Link4M
+        </button>
+        <button
+          type="button"
+          id="tabBtnStock"
+          onclick="switchAdminTab('stock')"
+          class="rounded-lg py-2 px-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all cursor-pointer"
+        >
+          2. Kho Key / Quà
+        </button>
+        <button
+          type="button"
+          id="tabBtnTest"
+          onclick="switchAdminTab('test')"
+          class="rounded-lg py-2 px-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all cursor-pointer"
+        >
+          3. Test &amp; Bảo mật
+        </button>
+      </div>
+
+      <!-- TAB 1 -->
+      <div id="adminTabLink" class="space-y-4">
+        <div class="rounded-xl bg-[#071021] border border-cyan-500/25 p-3.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">
+            Bước A: Sao chép Link đích (Callback URL) dán vào Link4M
+          </label>
+          <p class="text-[11px] text-slate-400 mb-2 leading-relaxed">
+            Dán đường dẫn dưới đây làm <strong>URL đích</strong> khi tạo link rút gọn trên Link4M:
+          </p>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input
+              type="text"
+              id="callbackUrlDisplay"
+              readonly
+              class="flex-1 rounded-lg bg-[#040914] border border-slate-800 px-3 py-2 text-xs font-mono text-cyan-200 outline-none select-all"
+            />
+            <button
+              type="button"
+              onclick="copyCallbackUrl()"
+              class="px-3.5 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-bold text-xs transition-colors cursor-pointer shrink-0"
+            >
+              Sao chép Link đích
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#071021] border border-slate-800 p-3.5">
+          <label for="link4mShortUrlInput" class="block text-xs font-bold uppercase tracking-wider text-slate-200 mb-1.5">
+            Bước B: Dán Link rút gọn Link4M của bạn vào đây
+          </label>
+          <input
+            type="url"
+            id="link4mShortUrlInput"
+            placeholder="Ví dụ: https://link4m.com/xxxxxx"
+            class="w-full rounded-xl bg-[#040914] border border-slate-700 focus:border-cyan-400 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none mb-3"
+          />
+
+          <div class="flex items-center justify-between gap-3 py-2 px-3 rounded-lg bg-[#040914] border border-slate-800/90 mb-3">
+            <div>
+              <div class="text-xs font-semibold text-slate-200">Kiểm tra phiên chống gian lận</div>
+              <div class="text-[11px] text-slate-400">Chặn người dùng tự gõ tay <code class="text-cyan-300">?status=done</code> lên thanh địa chỉ</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="antiCheatToggle" class="sr-only peer" checked />
+              <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="saveLink4MConfig()"
+              class="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm py-2.5 px-4 transition-colors cursor-pointer"
+            >
+              💾 Lưu cấu hình Link4M
+            </button>
+            <button
+              type="button"
+              onclick="clearLink4MConfig()"
+              class="rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs py-2.5 px-3.5 transition-colors cursor-pointer"
+            >
+              Xóa link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div id="adminTabStock" class="hidden space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="bulkKeysTextarea" class="text-xs font-bold uppercase tracking-wider text-slate-200">
+              Nhập danh sách Key hoặc Link quà (Mỗi dòng 1 phần quà)
+            </label>
+            <span id="textareaLineCount" class="text-[11px] text-cyan-400 font-semibold">0 dòng hợp lệ</span>
+          </div>
+          <textarea
+            id="bulkKeysTextarea"
+            rows="4"
+            oninput="updateTextareaLineCount()"
+            placeholder="TEDDY-VIP-2026-AAA1&#10;TEDDY-VIP-2026-BBB2&#10;https://drive.google.com/file/d/qua-tang-dac-biet"
+            class="w-full rounded-xl bg-[#070f1e] border border-slate-700 focus:border-cyan-400 p-3 text-xs font-mono text-white placeholder-slate-500 outline-none resize-y"
+          ></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+            <button
+              type="button"
+              onclick="importKeysToStock(false)"
+              class="rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs py-2.5 px-3 transition-colors cursor-pointer"
+            >
+              ➕ Thêm vào kho hiện tại
+            </button>
+            <button
+              type="button"
+              onclick="importKeysToStock(true)"
+              class="rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-500/40 font-bold text-xs py-2.5 px-3 transition-colors cursor-pointer"
+            >
+              🔄 Ghi đè toàn bộ kho
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Danh sách Key/Quà đang chờ phát (<span id="stockPreviewCount">0</span>)
+            </span>
+            <button
+              type="button"
+              onclick="clearAllStockKeys()"
+              class="text-[11px] text-rose-400 hover:text-rose-300 underline cursor-pointer"
+            >
+              Xóa sạch kho
+            </button>
+          </div>
+          <div id="adminStockList" class="max-h-32 overflow-y-auto rounded-xl bg-[#070f1e] border border-slate-800 p-2 text-xs font-mono text-slate-300 space-y-1"></div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+            Lịch sử Key/Quà đã phát gần đây
+          </div>
+          <div id="adminRecentKeysList" class="max-h-28 overflow-y-auto rounded-xl bg-[#070f1e] border border-slate-800 p-2 text-xs font-mono text-slate-300 space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div id="adminTabTest" class="hidden space-y-4">
+        <div class="rounded-xl bg-[#071021] border border-slate-800 p-3.5 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+            Công cụ kiểm thử luồng nhận Key
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Mô phỏng người dùng vượt xong Link4M và quay lại kèm tham số <code class="text-cyan-300">?status=done</code> (tự động reset giới hạn 2 Key/24h trên máy này để test):
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onclick="simulateCallbackReturn()"
+              class="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs py-2.5 px-3.5 transition-colors cursor-pointer"
+            >
+              🚀 Giả lập Link4M trả về (?status=done)
+            </button>
+            <button
+              type="button"
+              onclick="resetUserSessionState()"
+              class="rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs py-2.5 px-3.5 transition-colors cursor-pointer"
+            >
+              Reset giới hạn 24h của máy này
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#071021] border border-slate-800 p-3.5">
+          <label for="newAdminPassInput" class="block text-xs font-bold uppercase tracking-wider text-slate-200 mb-2">
+            Đổi mật khẩu Quản trị (Admin)
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              type="password"
+              id="newAdminPassInput"
+              placeholder="Nhập mật khẩu mới (tối thiểu 4 ký tự)..."
+              class="flex-1 rounded-xl bg-[#040914] border border-slate-700 focus:border-cyan-400 px-3 py-2 text-xs sm:text-sm text-white outline-none"
+            />
+            <button
+              type="button"
+              onclick="changeAdminPassword()"
+              class="rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs py-2.5 px-4 transition-colors cursor-pointer shrink-0"
+            >
+              Cập nhật
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-between items-center">
+          <button
+            type="button"
+            onclick="restoreDefaultSampleData()"
+            class="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer"
+          >
+            Khôi phục dữ liệu mẫu mặc định (35 Key)
+          </button>
+          <button
+            type="button"
+            onclick="closeAdminModal()"
+            class="rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-2 px-4 transition-colors cursor-pointer"
+          >
+            Đóng Admin
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Cấu hình Firebase Realtime Database & Giới hạn cục bộ theo thiết bị
+     */
+    const FIREBASE_DB_URL = 'https://key-teddy-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const MAX_KEYS_PER_24H = 2;
+    const WINDOW_24H_MS = 24 * 60 * 60 * 1000;
+
+    const STORAGE_KEYS = {
+      STOCK: 'teddy_key_stock',
+      HISTORY: 'teddy_claimed_history',
+      LINK4M_URL: 'teddy_link4m_short_url',
+      ANTI_CHEAT: 'teddy_anti_cheat_enabled',
+      PENDING_SESSION: 'teddy_pending_session',
+      DEVICE_CLAIM_TIMESTAMPS: 'teddy_device_claim_timestamps',
+      ADMIN_PASS: 'teddy_admin_password',
+    };
+
+    function generateInitialSampleStock(count = 35) {
+      const list = [];
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      for (let i = 1; i <= count; i++) {
+        let code = '';
+        for (let j = 0; j < 6; j++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        const num = String(i).padStart(2, '0');
+        list.push(`TEDDY-FREE-${num}-${code}`);
+      }
+      return list;
+    }
+
+    const state = {
+      keyStockList: [],
+      claimedHistory: [],
+      link4mUrl: '',
+      antiCheatEnabled: true,
+      totalClaimedDb: 0,
+      deviceClaimTimestamps: [], // Mảng timestamp (ms) các lượt đã nhận trên thiết bị này trong 24h
+      adminPassword: 'chixinhgai',
+      currentStep: 'verify', // 'verify' | 'processing' | 'ready_to_claim' | 'claimed'
+      mathA: 16,
+      mathB: 10,
+      currentKey: '',
+      progressInterval: null,
+      progressValue: 0,
+      dbOnline: false,
+      isDispensing: false,
+    };
+
+    /* ==================== QUẢN LÝ GIỚI HẠN CỤC BỘ 2 KEY / 24H / THIẾT BỊ ==================== */
+
+    function loadDeviceClaimTimestamps() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DEVICE_CLAIM_TIMESTAMPS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        const now = Date.now();
+        // Chỉ giữ lại các lượt nhận trong vòng 24h gần nhất
+        state.deviceClaimTimestamps = Array.isArray(parsed)
+          ? parsed.filter((ts) => typeof ts === 'number' && now - ts < WINDOW_24H_MS).sort((a, b) => a - b)
+          : [];
+        localStorage.setItem(STORAGE_KEYS.DEVICE_CLAIM_TIMESTAMPS, JSON.stringify(state.deviceClaimTimestamps));
+      } catch (e) {
+        state.deviceClaimTimestamps = [];
+      }
+    }
+
+    function recordDeviceClaimTimestamp() {
+      loadDeviceClaimTimestamps();
+      state.deviceClaimTimestamps.push(Date.now());
+      try {
+        localStorage.setItem(STORAGE_KEYS.DEVICE_CLAIM_TIMESTAMPS, JSON.stringify(state.deviceClaimTimestamps));
+      } catch (e) {
+        console.error('Lỗi lưu mốc thời gian thiết bị:', e);
+      }
+    }
+
+    function getDevice24hClaimCount() {
+      loadDeviceClaimTimestamps();
+      return state.deviceClaimTimestamps.length;
+    }
+
+    function hasReachedDevice24hLimit() {
+      return getDevice24hClaimCount() >= MAX_KEYS_PER_24H;
+    }
+
+    function getRemainingWaitText() {
+      loadDeviceClaimTimestamps();
+      if (state.deviceClaimTimestamps.length < MAX_KEYS_PER_24H) return '';
+      const oldestTs = state.deviceClaimTimestamps[0];
+      const remainingMs = Math.max(0, WINDOW_24H_MS - (Date.now() - oldestTs));
+      const hours = Math.floor(remainingMs / (60 * 60 * 1000));
+      const minutes = Math.ceil((remainingMs % (60 * 60 * 1000)) / (60 * 1000));
+      if (hours > 0) return `${hours} giờ ${minutes} phút`;
+      return `${minutes} phút`;
+    }
+
+    /* ==================== TẦNG FIREBASE REALTIME DATABASE ==================== */
+
+    function dbUrl(path) {
+      const cleanPath = path.replace(/^\/+|\/+$/g, '');
+      return `${FIREBASE_DB_URL}/${cleanPath}.json`;
+    }
+
+    function setDbBadge(online, labelText) {
+      state.dbOnline = online;
+      const badge = document.getElementById('dbStatusBadge');
+      if (!badge) return;
+      if (online) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-cyan-950/75 text-cyan-300 border border-cyan-500/45 shadow-sm';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>${labelText || 'FIREBASE DB CONNECTED'}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-950/75 text-amber-300 border border-amber-500/45 shadow-sm';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${labelText || 'LOCAL FALLBACK'}`;
+      }
+    }
+
+    async function dbGet(path) {
+      const res = await fetch(dbUrl(path), { method: 'GET', cache: 'no-store' });
+      if (!res.ok) throw new Error(`Firebase GET ${path} failed (${res.status})`);
+      return await res.json();
+    }
+
+    async function dbPut(path, data) {
+      const res = await fetch(dbUrl(path), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(`Firebase PUT ${path} failed (${res.status})`);
+      return await res.json();
+    }
+
+    async function dbPatch(path, data) {
+      const res = await fetch(dbUrl(path), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(`Firebase PATCH ${path} failed (${res.status})`);
+      return await res.json();
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(state.keyStockList));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.claimedHistory));
+        localStorage.setItem(STORAGE_KEYS.LINK4M_URL, state.link4mUrl);
+        localStorage.setItem(STORAGE_KEYS.ANTI_CHEAT, String(state.antiCheatEnabled));
+        localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, state.adminPassword);
+      } catch (err) {
+        console.error('Lỗi lưu cache localStorage:', err);
+      }
+    }
+
+    function loadLocalCache() {
+      try {
+        loadDeviceClaimTimestamps();
+
+        const rawStock = localStorage.getItem(STORAGE_KEYS.STOCK);
+        state.keyStockList = rawStock ? JSON.parse(rawStock) : generateInitialSampleStock(35);
+        if (!Array.isArray(state.keyStockList)) state.keyStockList = [];
+
+        const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        state.claimedHistory = rawHistory ? JSON.parse(rawHistory) : [];
+        if (!Array.isArray(state.claimedHistory)) state.claimedHistory = [];
+
+        state.link4mUrl = localStorage.getItem(STORAGE_KEYS.LINK4M_URL) || '';
+        const rawAntiCheat = localStorage.getItem(STORAGE_KEYS.ANTI_CHEAT);
+        state.antiCheatEnabled = rawAntiCheat === null ? true : rawAntiCheat === 'true';
+        state.adminPassword = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS) || 'chixinhgai';
+      } catch (err) {
+        console.error('Lỗi đọc localStorage:', err);
+      }
+    }
+
+    async function syncFromFirebase() {
+      try {
+        const [stockData, historyData, configData, statsData] = await Promise.all([
+          dbGet('stock'),
+          dbGet('history'),
+          dbGet('config'),
+          dbGet('stats'),
+        ]);
+
+        const isFreshDb =
+          stockData === null &&
+          historyData === null &&
+          configData === null &&
+          statsData === null;
+
+        if (isFreshDb) {
+          const initialStock = generateInitialSampleStock(35);
+          state.keyStockList = initialStock;
+          state.claimedHistory = [];
+          state.totalClaimedDb = 0;
+          state.link4mUrl = '';
+          state.antiCheatEnabled = true;
+          state.adminPassword = 'chixinhgai';
+
+          await Promise.all([
+            dbPut('stock', initialStock),
+            dbPut('history', []),
+            dbPut('config', {
+              link4mUrl: state.link4mUrl,
+              antiCheatEnabled: state.antiCheatEnabled,
+              adminPassword: state.adminPassword,
+            }),
+            dbPut('stats', { claimedToday: 0 }),
+          ]);
+        } else {
+          state.keyStockList = Array.isArray(stockData)
+            ? stockData.filter((x) => typeof x === 'string' && x.trim() !== '')
+            : stockData && typeof stockData === 'object'
+              ? Object.values(stockData).filter((x) => typeof x === 'string' && x.trim() !== '')
+              : [];
+
+          state.claimedHistory = Array.isArray(historyData)
+            ? historyData
+            : historyData && typeof historyData === 'object'
+              ? Object.values(historyData)
+              : [];
+
+          if (configData && typeof configData === 'object') {
+            if (typeof configData.link4mUrl === 'string') state.link4mUrl = configData.link4mUrl;
+            if (typeof configData.antiCheatEnabled === 'boolean') state.antiCheatEnabled = configData.antiCheatEnabled;
+            if (typeof configData.adminPassword === 'string' && configData.adminPassword.length >= 4) {
+              state.adminPassword = configData.adminPassword;
+            }
+          }
+
+          if (statsData && typeof statsData.claimedToday === 'number') {
+            state.totalClaimedDb = statsData.claimedToday;
+          }
+        }
+
+        saveLocalCache();
+        setDbBadge(true, 'FIREBASE DB LIVE');
+        renderUI();
+      } catch (err) {
+        console.warn('Không thể đồng bộ Firebase, dùng cache cục bộ:', err);
+        setDbBadge(false, 'OFFLINE CACHE');
+        renderUI();
+      }
+    }
+
+    async function pushStockToFirebase() {
+      saveLocalCache();
+      try {
+        await dbPut('stock', state.keyStockList);
+        setDbBadge(true, 'FIREBASE DB LIVE');
+      } catch (err) {
+        console.error('Lỗi lưu stock lên Firebase:', err);
+        setDbBadge(false, 'SYNC ERROR');
+        showToast('Cảnh báo: Chưa lưu được kho Key lên Firebase!', 'error');
+      }
+    }
+
+    async function pushHistoryAndStatsToFirebase() {
+      saveLocalCache();
+      try {
+        await Promise.all([
+          dbPut('history', state.claimedHistory.slice(0, 50)),
+          dbPatch('stats', { claimedToday: state.totalClaimedDb }),
+        ]);
+        setDbBadge(true, 'FIREBASE DB LIVE');
+      } catch (err) {
+        console.error('Lỗi lưu history/stats lên Firebase:', err);
+        setDbBadge(false, 'SYNC ERROR');
+      }
+    }
+
+    async function pushConfigToFirebase() {
+      saveLocalCache();
+      try {
+        await dbPatch('config', {
+          link4mUrl: state.link4mUrl,
+          antiCheatEnabled: state.antiCheatEnabled,
+          adminPassword: state.adminPassword,
+        });
+        setDbBadge(true, 'FIREBASE DB LIVE');
+      } catch (err) {
+        console.error('Lỗi lưu config lên Firebase:', err);
+        setDbBadge(false, 'SYNC ERROR');
+        showToast('Cảnh báo: Chưa lưu được cấu hình lên Firebase!', 'error');
+      }
+    }
+
+    async function atomicPopKeyFromFirebase() {
+      const res = await fetch(dbUrl('stock'), {
+        method: 'GET',
+        headers: { 'X-Firebase-ETag': 'true' },
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error('Không đọc được kho Key từ Firebase');
+
+      const etag = res.headers.get('ETag');
+      const data = await res.json();
+      const currentList = Array.isArray(data)
+        ? data.filter((x) => typeof x === 'string' && x.trim() !== '')
+        : data && typeof data === 'object'
+          ? Object.values(data).filter((x) => typeof x === 'string' && x.trim() !== '')
+          : [];
+
+      if (currentList.length === 0) {
+        return { key: null, remaining: [] };
+      }
+
+      const claimedKey = currentList.shift();
+
+      if (etag) {
+        const putRes = await fetch(dbUrl('stock'), {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'If-Match': etag,
+          },
+          body: JSON.stringify(currentList),
+        });
+
+        if (putRes.status === 412) {
+          return await atomicPopKeyFromFirebase();
+        }
+        if (!putRes.ok) throw new Error('Không cập nhật được kho Key sau khi phát');
+      } else {
+        await dbPut('stock', currentList);
+      }
+
+      return { key: claimedKey, remaining: currentList };
+    }
+
+    /* ==================== GIAO DIỆN & LUỒNG NGHIỆP VỤ ==================== */
+
+    function getCallbackUrl() {
+      const cleanBase = window.location.origin + window.location.pathname;
+      return `${cleanBase}?status=done`;
+    }
+
+    function generateMathChallenge(isInitial = false) {
+      if (isInitial) {
+        state.mathA = 16;
+        state.mathB = 10;
+      } else {
+        state.mathA = Math.floor(Math.random() * 18) + 5;
+        state.mathB = Math.floor(Math.random() * 15) + 2;
+      }
+      const qEl = document.getElementById('mathQuestionText');
+      const inputEl = document.getElementById('mathAnswerInput');
+      if (qEl) qEl.textContent = `${state.mathA} + ${state.mathB} = ?`;
+      if (inputEl) inputEl.value = '';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const palette = {
+        info: 'bg-[#0c172a] border-cyan-500/40 text-cyan-200',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md animate-fade-in ${palette[type] || palette.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-4px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function renderUI() {
+      try {
+        const stockCount = state.keyStockList.length;
+        const deviceUsed = getDevice24hClaimCount();
+        const isDeviceBlocked = deviceUsed >= MAX_KEYS_PER_24H;
+
+        const setElText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+
+        setElText('keyStockCount', stockCount);
+        setElText('adminStatStock', stockCount);
+        setElText('adminStatClaimed', state.totalClaimedDb);
+        setElText('deviceClaimedCount', `${deviceUsed}/${MAX_KEYS_PER_24H}`);
+
+        const deviceQuotaBadge = document.getElementById('deviceQuotaBadge');
+        if (deviceQuotaBadge) {
+          if (isDeviceBlocked) {
+            deviceQuotaBadge.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-rose-950/75 text-rose-300 border border-rose-500/45 shadow-sm';
+          } else {
+            deviceQuotaBadge.className = 'inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-indigo-950/75 text-indigo-300 border border-indigo-500/45 shadow-sm';
+          }
+        }
+
+        const deviceLimitNotice = document.getElementById('deviceLimitNotice');
+        const deviceLimitCountdownText = document.getElementById('deviceLimitCountdownText');
+        if (deviceLimitNotice) {
+          if (isDeviceBlocked && state.currentStep !== 'claimed') {
+            deviceLimitNotice.classList.remove('hidden');
+            if (deviceLimitCountdownText) {
+              deviceLimitCountdownText.textContent = `Thiết bị này đã nhận đủ ${MAX_KEYS_PER_24H}/${MAX_KEYS_PER_24H} Key trong 24h qua. Vui lòng quay lại sau ${getRemainingWaitText()}.`;
+            }
+          } else {
+            deviceLimitNotice.classList.add('hidden');
+          }
+        }
+
+        const linkStatusEl = document.getElementById('adminStatLinkStatus');
+        if (linkStatusEl) {
+          if (state.link4mUrl) {
+            linkStatusEl.textContent = 'Đã kết nối';
+            linkStatusEl.className = 'text-xs sm:text-sm font-extrabold text-emerald-400 mt-1';
+          } else {
+            linkStatusEl.textContent = 'Chưa gắn link';
+            linkStatusEl.className = 'text-xs sm:text-sm font-extrabold text-amber-400 mt-1';
+          }
+        }
+
+        const step1Card = document.getElementById('step1Card');
+        const step2Card = document.getElementById('step2Card');
+        const step2SubLabel = document.getElementById('step2SubLabel');
+        const step2Title = document.getElementById('step2Title');
+
+        const verificationSection = document.getElementById('verificationSection');
+        const progressSection = document.getElementById('progressSection');
+        const claimedKeySection = document.getElementById('claimedKeySection');
+        const missingLinkNotice = document.getElementById('missingLinkNotice');
+        const ctaBtn = document.getElementById('primaryCtaBtn');
+        const ctaText = document.getElementById('primaryCtaText');
+        const nextKeyBtn = document.getElementById('nextKeyBtn');
+        const claimedQuotaSubtext = document.getElementById('claimedQuotaSubtext');
+
+        if (verificationSection) verificationSection.classList.add('hidden');
+        if (progressSection) progressSection.classList.add('hidden');
+        if (claimedKeySection) claimedKeySection.classList.add('hidden');
+        if (missingLinkNotice) missingLinkNotice.classList.add('hidden');
+
+        if (step1Card) {
+          step1Card.className = 'text-left rounded-xl border p-4 transition-all duration-200 cursor-pointer focus:outline-none';
+        }
+        if (step2Card) {
+          step2Card.className = 'text-left rounded-xl border p-4 transition-all duration-200 cursor-pointer focus:outline-none';
+        }
+
+        if (state.currentStep === 'verify' || state.currentStep === 'processing') {
+          if (step1Card) step1Card.classList.add('step-active');
+          if (step2Card) step2Card.classList.add('border-slate-800', 'bg-[#081120]/65', 'opacity-75');
+          if (step2SubLabel) {
+            step2SubLabel.className = 'text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1';
+            step2SubLabel.textContent = 'HOÀN TẤT';
+          }
+          if (step2Title) {
+            step2Title.className = 'text-base sm:text-lg font-bold text-slate-200 flex items-center gap-1.5';
+          }
+        } else if (state.currentStep === 'ready_to_claim') {
+          if (step1Card) step1Card.classList.add('border-emerald-500/40', 'bg-[#081120]/80');
+          if (step2Card) step2Card.classList.add('step-completed', 'opacity-100');
+          if (step2SubLabel) {
+            step2SubLabel.className = 'text-[11px] font-bold tracking-wider uppercase text-emerald-400 mb-1';
+            step2SubLabel.textContent = 'ĐÃ MỞ KHÓA';
+          }
+          if (step2Title) {
+            step2Title.className = 'text-base sm:text-lg font-bold text-emerald-300 flex items-center gap-1.5';
+          }
+        } else if (state.currentStep === 'claimed') {
+          if (step1Card) step1Card.classList.add('border-emerald-500/40', 'bg-[#081120]/80');
+          if (step2Card) step2Card.classList.add('step-completed', 'opacity-100');
+          if (step2SubLabel) {
+            step2SubLabel.className = 'text-[11px] font-bold tracking-wider uppercase text-emerald-400 mb-1';
+            step2SubLabel.textContent = 'HOÀN TẤT';
+          }
+          if (step2Title) {
+            step2Title.className = 'text-base sm:text-lg font-bold text-emerald-300 flex items-center gap-1.5';
+          }
+        }
+
+        if (state.currentStep === 'verify') {
+          if (!isDeviceBlocked && verificationSection) {
+            verificationSection.classList.remove('hidden');
+          }
+          if (ctaBtn) ctaBtn.disabled = stockCount <= 0 || isDeviceBlocked;
+          if (ctaText) {
+            if (isDeviceBlocked) {
+              ctaText.textContent = `ĐÃ ĐẠT GIỚI HẠN 2/2 KEY TRONG 24H — QUAY LẠI SAU ${getRemainingWaitText().toUpperCase()}`;
+            } else if (stockCount <= 0) {
+              ctaText.textContent = 'KHO KEY ĐÃ HẾT — VUI LÒNG QUAY LẠI SAU';
+            } else {
+              ctaText.textContent = 'BẮT ĐẦU VƯỢT LINK4M (1 BƯỚC NHẬN KEY)';
+            }
+          }
+        } else if (state.currentStep === 'processing') {
+          if (progressSection) progressSection.classList.remove('hidden');
+          if (ctaBtn) ctaBtn.disabled = true;
+          if (ctaText) ctaText.textContent = 'ĐANG XÁC MINH LƯỢT VƯỢT LINK4M...';
+        } else if (state.currentStep === 'ready_to_claim') {
+          if (ctaBtn) ctaBtn.disabled = stockCount <= 0 || isDeviceBlocked;
+          if (ctaText) {
+            ctaText.textContent = isDeviceBlocked
+              ? 'ĐÃ ĐẠT GIỚI HẠN 2 KEY / 24H / THIẾT BỊ'
+              : '🎁 NHẬN 1 KEY / QUÀ NGAY BÂY GIỜ';
+          }
+        } else if (state.currentStep === 'claimed') {
+          if (claimedKeySection) claimedKeySection.classList.remove('hidden');
+          setElText('generatedKeyCode', state.currentKey);
+
+          const remainingQuota = Math.max(0, MAX_KEYS_PER_24H - deviceUsed);
+          if (claimedQuotaSubtext) {
+            claimedQuotaSubtext.textContent = remainingQuota > 0
+              ? `Thiết bị này đã nhận ${deviceUsed}/${MAX_KEYS_PER_24H} Key trong 24h (còn ${remainingQuota} lượt).`
+              : `Thiết bị này đã dùng hết ${MAX_KEYS_PER_24H}/${MAX_KEYS_PER_24H} lượt nhận Key trong 24h.`;
+          }
+
+          if (nextKeyBtn) {
+            nextKeyBtn.disabled = isDeviceBlocked;
+            nextKeyBtn.classList.toggle('opacity-50', isDeviceBlocked);
+            nextKeyBtn.classList.toggle('cursor-not-allowed', isDeviceBlocked);
+          }
+
+          if (ctaBtn) ctaBtn.disabled = isDeviceBlocked || stockCount <= 0;
+          if (ctaText) {
+            ctaText.textContent = isDeviceBlocked
+              ? `ĐÃ HẾT LƯỢT NHẬN TRONG 24H (QUAY LẠI SAU ${getRemainingWaitText().toUpperCase()})`
+              : '⚡ BẮT ĐẦU VƯỢT LINK4M (1 BƯỚC NHẬN KEY)';
+          }
+        }
+
+        renderAdminLists();
+      } catch (err) {
+        console.error('Lỗi renderUI:', err);
+      }
+    }
+
+    function setMathError(message) {
+      const errorEl = document.getElementById('mathErrorText');
+      const inputEl = document.getElementById('mathAnswerInput');
+      if (!errorEl || !inputEl) return;
+
+      if (message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+        inputEl.classList.remove('border-slate-800');
+        inputEl.classList.add('border-rose-500');
+      } else {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        inputEl.classList.remove('border-rose-500');
+        inputEl.classList.add('border-slate-800');
+      }
+    }
+
+    function createPendingSession() {
+      const sessionData = {
+        active: true,
+        createdAt: Date.now(),
+        token: Math.random().toString(36).substring(2, 12),
+      };
+      localStorage.setItem(STORAGE_KEYS.PENDING_SESSION, JSON.stringify(sessionData));
+    }
+
+    function startLink4MStep() {
+      if (hasReachedDevice24hLimit()) {
+        showToast(`Thiết bị đã đạt giới hạn ${MAX_KEYS_PER_24H} Key / 24h. Quay lại sau ${getRemainingWaitText()}!`, 'error');
+        renderUI();
+        return;
+      }
+      if (state.keyStockList.length <= 0) {
+        showToast('Kho Key/Quà hiện tại đã hết hàng!', 'error');
+        return;
+      }
+
+      const inputEl = document.getElementById('mathAnswerInput');
+      const rawVal = inputEl.value.trim();
+
+      if (rawVal === '') {
+        setMathError('Vui lòng nhập kết quả phép tính xác minh người thật.');
+        inputEl.focus();
+        return;
+      }
+
+      const userAnswer = Number(rawVal);
+      const expectedAnswer = state.mathA + state.mathB;
+
+      if (Number.isNaN(userAnswer) || userAnswer !== expectedAnswer) {
+        setMathError('Kết quả phép tính chưa chính xác. Vui lòng thử lại!');
+        inputEl.focus();
+        return;
+      }
+
+      setMathError('');
+      createPendingSession();
+
+      if (state.link4mUrl && state.link4mUrl.trim() !== '') {
+        showToast('Đang chuyển hướng sang Link4M...', 'info');
+        setTimeout(() => {
+          window.location.href = state.link4mUrl.trim();
+        }, 350);
+        return;
+      }
+
+      const noticeEl = document.getElementById('missingLinkNotice');
+      if (noticeEl) {
+        noticeEl.classList.remove('hidden');
+      }
+      showToast('Chưa gắn Link4M thật trong Admin. Bạn có thể chạy thử nghiệm 5s!', 'info');
+    }
+
+    function runSimulated5sFlow() {
+      if (hasReachedDevice24hLimit()) {
+        showToast(`Thiết bị đã đạt giới hạn ${MAX_KEYS_PER_24H} Key / 24h!`, 'error');
+        renderUI();
+        return;
+      }
+      document.getElementById('missingLinkNotice').classList.add('hidden');
+      createPendingSession();
+      state.currentStep = 'processing';
+      state.progressValue = 0;
+      renderUI();
+
+      const barFill = document.getElementById('progressBarFill');
+      const percentText = document.getElementById('progressPercentText');
+      const statusLabel = document.getElementById('progressStatusLabel');
+
+      clearInterval(state.progressInterval);
+      state.progressInterval = setInterval(() => {
+        state.progressValue += 5;
+        if (state.progressValue > 100) state.progressValue = 100;
+
+        if (barFill) barFill.style.width = `${state.progressValue}%`;
+        if (percentText) percentText.textContent = `${state.progressValue}%`;
+
+        if (state.progressValue >= 40 && state.progressValue < 80 && statusLabel) {
+          statusLabel.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span> Đang mô phỏng vượt bước quảng cáo Link4M...';
+        } else if (state.progressValue >= 80 && statusLabel) {
+          statusLabel.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Hoàn tất xác thực — Đang mở khóa quà...';
+        }
+
+        if (state.progressValue >= 100) {
+          clearInterval(state.progressInterval);
+          setTimeout(() => {
+            dispenseOneKeyFromStock();
+          }, 250);
+        }
+      }, 250);
+    }
+
+    function cancelLink4MStep() {
+      clearInterval(state.progressInterval);
+      state.progressValue = 0;
+      localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+      state.currentStep = 'verify';
+      renderUI();
+      showToast('Đã hủy lượt vượt hiện tại.', 'info');
+    }
+
+    async function dispenseOneKeyFromStock() {
+      if (state.isDispensing) return;
+
+      if (hasReachedDevice24hLimit()) {
+        localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+        state.currentStep = 'verify';
+        renderUI();
+        showToast(`Thiết bị đã đạt giới hạn tối đa ${MAX_KEYS_PER_24H} Key / 24h!`, 'error');
+        return;
+      }
+
+      state.isDispensing = true;
+
+      try {
+        let awardedKey = null;
+
+        if (state.dbOnline) {
+          const result = await atomicPopKeyFromFirebase();
+          awardedKey = result.key;
+          state.keyStockList = result.remaining;
+        } else {
+          if (state.keyStockList.length > 0) {
+            awardedKey = state.keyStockList.shift();
+          }
+        }
+
+        if (!awardedKey) {
+          state.currentStep = 'verify';
+          renderUI();
+          showToast('Rất tiếc, kho Key/Quà hiện đã hết hàng!', 'error');
+          return;
+        }
+
+        // Ghi nhận 1 lượt nhận vào bộ nhớ cục bộ của thiết bị (giới hạn 2 Key / 24h)
+        recordDeviceClaimTimestamp();
+
+        state.currentKey = awardedKey;
+        state.totalClaimedDb += 1;
+
+        const nowStr = new Date().toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+
+        state.claimedHistory.unshift({
+          key: awardedKey,
+          time: nowStr,
+          at: Date.now(),
+        });
+        if (state.claimedHistory.length > 50) {
+          state.claimedHistory.pop();
+        }
+
+        localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+        saveLocalCache();
+
+        if (state.dbOnline) {
+          await pushHistoryAndStatsToFirebase();
+        }
+
+        state.currentStep = 'claimed';
+        renderUI();
+        showToast(`Nhận Key thành công! (${getDevice24hClaimCount()}/${MAX_KEYS_PER_24H} lượt trong 24h)`, 'success');
+      } catch (err) {
+        console.error('Lỗi phát Key:', err);
+        showToast('Có lỗi khi lấy Key từ cơ sở dữ liệu. Vui lòng thử lại!', 'error');
+      } finally {
+        state.isDispensing = false;
+      }
+    }
+
+    function checkCallbackReturnOnLoad() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const statusParam = urlParams.get('status');
+      const keyParam = urlParams.get('key');
+      const successParam = urlParams.get('success');
+
+      const isCallbackHit =
+        statusParam === 'done' ||
+        keyParam === 'done' ||
+        successParam === '1' ||
+        successParam === 'true';
+
+      if (!isCallbackHit) return;
+
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      if (hasReachedDevice24hLimit()) {
+        localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+        renderUI();
+        showToast(`Thiết bị đã đạt giới hạn tối đa ${MAX_KEYS_PER_24H} Key / 24h!`, 'error');
+        return;
+      }
+
+      if (state.antiCheatEnabled) {
+        const rawSession = localStorage.getItem(STORAGE_KEYS.PENDING_SESSION);
+        if (!rawSession) {
+          showToast('Phiên vượt Link4M không hợp lệ hoặc đã được sử dụng!', 'error');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(rawSession);
+          const isExpired = !parsed.active || (Date.now() - parsed.createdAt > 30 * 60 * 1000);
+          if (isExpired) {
+            localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+            showToast('Phiên vượt đã hết hạn. Vui lòng thực hiện lại!', 'error');
+            return;
+          }
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+          showToast('Dữ liệu phiên không hợp lệ!', 'error');
+          return;
+        }
+      }
+
+      dispenseOneKeyFromStock();
+    }
+
+    function claimKey() {
+      dispenseOneKeyFromStock();
+    }
+
+    function resetForNextKey() {
+      if (hasReachedDevice24hLimit()) {
+        showToast(`Thiết bị đã dùng hết ${MAX_KEYS_PER_24H}/${MAX_KEYS_PER_24H} lượt nhận Key trong 24h!`, 'error');
+        renderUI();
+        return;
+      }
+      state.currentStep = 'verify';
+      state.currentKey = '';
+      setMathError('');
+      generateMathChallenge(false);
+      renderUI();
+      syncFromFirebase();
+    }
+
+    function handlePrimaryCta() {
+      if (state.currentStep === 'verify') {
+        startLink4MStep();
+      } else if (state.currentStep === 'ready_to_claim') {
+        claimKey();
+      } else if (state.currentStep === 'claimed') {
+        resetForNextKey();
+      }
+    }
+
+    function handleStep1Click() {
+      if (state.currentStep === 'claimed') {
+        resetForNextKey();
+      } else if (state.currentStep === 'verify') {
+        if (hasReachedDevice24hLimit()) {
+          showToast(`Thiết bị đã đạt giới hạn ${MAX_KEYS_PER_24H} Key / 24h!`, 'error');
+          return;
+        }
+        const inputEl = document.getElementById('mathAnswerInput');
+        if (inputEl) inputEl.focus();
+      }
+    }
+
+    function handleStep2Click() {
+      if (state.currentStep === 'ready_to_claim') {
+        claimKey();
+      } else if (state.currentStep === 'verify') {
+        showToast('Bạn cần hoàn thành Bước 1 (Vượt Lần 1) trước!', 'info');
+      }
+    }
+
+    function copyTextFallback(text) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.focus();
+      tempInput.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(tempInput);
+      return ok;
+    }
+
+    function copyClaimedKey() {
+      if (!state.currentKey) return;
+      copyTextFallback(state.currentKey);
+      const copyBtn = document.getElementById('copyKeyBtn');
+      if (copyBtn) {
+        const oldText = copyBtn.textContent;
+        copyBtn.textContent = 'Đã sao chép!';
+        setTimeout(() => {
+          copyBtn.textContent = oldText;
+        }, 1800);
+      }
+      showToast('Đã sao chép Key / Quà vào bộ nhớ tạm!', 'success');
+    }
+
+    /* ==================== QUẢN TRỊ HỆ THỐNG (ADMIN) ==================== */
+
+    function openAdminModal() {
+      const loginModal = document.getElementById('adminLoginModal');
+      const passInput = document.getElementById('adminPasswordInput');
+      const errEl = document.getElementById('adminLoginError');
+      if (errEl) errEl.classList.add('hidden');
+      if (passInput) passInput.value = '';
+      if (loginModal) {
+        loginModal.classList.remove('hidden');
+        loginModal.classList.add('flex');
+        setTimeout(() => passInput && passInput.focus(), 50);
+      }
+    }
+
+    function closeAdminLoginModal() {
+      const loginModal = document.getElementById('adminLoginModal');
+      if (loginModal) {
+        loginModal.classList.add('hidden');
+        loginModal.classList.remove('flex');
+      }
+    }
+
+    function verifyAdminLogin() {
+      const passInput = document.getElementById('adminPasswordInput');
+      const errEl = document.getElementById('adminLoginError');
+      const entered = passInput ? passInput.value : '';
+
+      if (entered === state.adminPassword) {
+        closeAdminLoginModal();
+        showAdminDashboard();
+      } else {
+        if (errEl) {
+          errEl.textContent = 'Mật khẩu quản trị không chính xác!';
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function showAdminDashboard() {
+      await syncFromFirebase();
+      const modal = document.getElementById('adminModal');
+      if (!modal) return;
+
+      document.getElementById('callbackUrlDisplay').value = getCallbackUrl();
+      document.getElementById('link4mShortUrlInput').value = state.link4mUrl;
+      document.getElementById('antiCheatToggle').checked = state.antiCheatEnabled;
+
+      switchAdminTab('link');
+      renderAdminLists();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function switchAdminTab(tabName) {
+      const tabs = ['link', 'stock', 'test'];
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (!panel || !btn) return;
+
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'rounded-lg py-2 px-2 text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition-all cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'rounded-lg py-2 px-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all cursor-pointer';
+        }
+      });
+    }
+
+    function copyCallbackUrl() {
+      const urlVal = document.getElementById('callbackUrlDisplay').value;
+      copyTextFallback(urlVal);
+      showToast('Đã sao chép Link đích (Callback URL)!', 'success');
+    }
+
+    async function saveLink4MConfig() {
+      const inputUrl = document.getElementById('link4mShortUrlInput').value.trim();
+      const antiCheat = document.getElementById('antiCheatToggle').checked;
+
+      if (inputUrl && !/^https?:\/\/.+/i.test(inputUrl)) {
+        showToast('Đường link phải bắt đầu bằng http:// hoặc https://', 'error');
+        return;
+      }
+
+      state.link4mUrl = inputUrl;
+      state.antiCheatEnabled = antiCheat;
+
+      await pushConfigToFirebase();
+      document.getElementById('missingLinkNotice').classList.add('hidden');
+      renderUI();
+      showToast('Đã lưu cấu hình Link4M lên Firebase!', 'success');
+    }
+
+    async function clearLink4MConfig() {
+      state.link4mUrl = '';
+      document.getElementById('link4mShortUrlInput').value = '';
+      await pushConfigToFirebase();
+      renderUI();
+      showToast('Đã xóa đường link Link4M.', 'info');
+    }
+
+    function updateTextareaLineCount() {
+      const raw = document.getElementById('bulkKeysTextarea').value;
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      document.getElementById('textareaLineCount').textContent = `${lines.length} dòng hợp lệ`;
+    }
+
+    async function importKeysToStock(overwrite = false) {
+      const textarea = document.getElementById('bulkKeysTextarea');
+      const lines = textarea.value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      if (lines.length === 0) {
+        showToast('Vui lòng nhập ít nhất 1 dòng Key hoặc Link quà!', 'error');
+        return;
+      }
+
+      if (overwrite) {
+        state.keyStockList = [...lines];
+        showToast(`Đã ghi đè kho bằng ${lines.length} Key/Quà mới!`, 'success');
+      } else {
+        state.keyStockList.push(...lines);
+        showToast(`Đã thêm ${lines.length} Key/Quà vào kho!`, 'success');
+      }
+
+      textarea.value = '';
+      updateTextareaLineCount();
+      await pushStockToFirebase();
+      renderUI();
+    }
+
+    async function removeSingleStockKey(index) {
+      if (index < 0 || index >= state.keyStockList.length) return;
+      state.keyStockList.splice(index, 1);
+      await pushStockToFirebase();
+      renderUI();
+      showToast('Đã xóa 1 mục khỏi kho.', 'info');
+    }
+
+    async function clearAllStockKeys() {
+      state.keyStockList = [];
+      await pushStockToFirebase();
+      renderUI();
+      showToast('Đã xóa toàn bộ kho Key/Quà.', 'info');
+    }
+
+    function renderAdminLists() {
+      const stockPreviewEl = document.getElementById('adminStockList');
+      const stockCountEl = document.getElementById('stockPreviewCount');
+      const historyEl = document.getElementById('adminRecentKeysList');
+
+      if (stockCountEl) stockCountEl.textContent = state.keyStockList.length;
+
+      if (stockPreviewEl) {
+        if (state.keyStockList.length === 0) {
+          stockPreviewEl.innerHTML = '<div class="text-slate-500 font-sans italic text-center py-2">Kho đang trống. Hãy dán danh sách Key/Quà ở trên.</div>';
+        } else {
+          stockPreviewEl.innerHTML = state.keyStockList
+            .map(
+              (item, idx) => `
+              <div class="flex items-center justify-between gap-2 bg-[#0b1528] px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+                <span class="truncate text-cyan-200"><span class="text-slate-500 mr-1.5">#${idx + 1}</span>${escapeHtml(item)}</span>
+                <button
+                  type="button"
+                  onclick="removeSingleStockKey(${idx})"
+                  class="text-rose-400 hover:text-rose-300 font-sans text-[11px] shrink-0 cursor-pointer"
+                  title="Xóa dòng này"
+                >
+                  Xóa
+                </button>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+
+      if (historyEl) {
+        if (state.claimedHistory.length === 0) {
+          historyEl.innerHTML = '<div class="text-slate-500 font-sans italic text-center py-2">Chưa có Key/Quà nào được phát.</div>';
+        } else {
+          historyEl.innerHTML = state.claimedHistory
+            .map(
+              (entry) => `
+              <div class="flex items-center justify-between gap-2 bg-[#0b1528] px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+                <span class="truncate text-emerald-300">${escapeHtml(entry.key)}</span>
+                <span class="text-slate-500 font-sans text-[11px] shrink-0">${escapeHtml(entry.time || '')}</span>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function simulateCallbackReturn() {
+      closeAdminModal();
+      // Reset lượt thiết bị khi chạy giả lập test trong Admin
+      state.deviceClaimTimestamps = [];
+      localStorage.removeItem(STORAGE_KEYS.DEVICE_CLAIM_TIMESTAMPS);
+      createPendingSession();
+      showToast('Đang mô phỏng Link4M chuyển hướng trả về...', 'info');
+      setTimeout(() => {
+        dispenseOneKeyFromStock();
+      }, 400);
+    }
+
+    function resetUserSessionState() {
+      clearInterval(state.progressInterval);
+      localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+      localStorage.removeItem(STORAGE_KEYS.DEVICE_CLAIM_TIMESTAMPS);
+      state.deviceClaimTimestamps = [];
+      state.currentStep = 'verify';
+      state.currentKey = '';
+      saveLocalCache();
+      generateMathChallenge(true);
+      renderUI();
+      showToast('Đã reset giới hạn 2 Key/24h trên thiết bị này!', 'success');
+    }
+
+    async function changeAdminPassword() {
+      const input = document.getElementById('newAdminPassInput');
+      const newPass = input ? input.value.trim() : '';
+      if (newPass.length < 4) {
+        showToast('Mật khẩu mới phải có ít nhất 4 ký tự!', 'error');
+        return;
+      }
+      state.adminPassword = newPass;
+      await pushConfigToFirebase();
+      input.value = '';
+      showToast('Đã cập nhật mật khẩu Admin mới lên Firebase!', 'success');
+    }
+
+    async function restoreDefaultSampleData() {
+      clearInterval(state.progressInterval);
+      state.keyStockList = generateInitialSampleStock(35);
+      state.claimedHistory = [];
+      state.totalClaimedDb = 0;
+      state.deviceClaimTimestamps = [];
+      state.currentStep = 'verify';
+      state.currentKey = '';
+      localStorage.removeItem(STORAGE_KEYS.PENDING_SESSION);
+      localStorage.removeItem(STORAGE_KEYS.DEVICE_CLAIM_TIMESTAMPS);
+
+      await Promise.all([
+        pushStockToFirebase(),
+        pushHistoryAndStatsToFirebase(),
+      ]);
+
+      generateMathChallenge(true);
+      renderUI();
+      showToast('Đã khôi phục 35 Key mẫu mặc định trên Firebase!', 'success');
+    }
+
+    document.getElementById('adminModal').addEventListener('click', (e) => {
+      if (e.target.id === 'adminModal') closeAdminModal();
+    });
+    document.getElementById('adminLoginModal').addEventListener('click', (e) => {
+      if (e.target.id === 'adminLoginModal') closeAdminLoginModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadLocalCache();
+      generateMathChallenge(true);
+      renderUI();
+      await syncFromFirebase();
+      checkCallbackReturnOnLoad();
+    });
+  </script>
+</body>
+</html>
